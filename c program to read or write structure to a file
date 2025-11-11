@@ -1,0 +1,60 @@
+#include<stdio.h>
+#include <stdlib.h>
+#include <string.h>
+struct Student {
+    int id;
+    char name[50];
+    int age;
+};
+const char* FILENAME=
+"student_data.bin";
+void write_initial_data() {
+    struct Student students_to_write[] = {
+        {101, "Alice Smith", 20},
+        {102, "Bob Johnson", 22}
+    };
+    int count = sizeof(students_to_write) / sizeof(struct Student);
+  FILE *file = fopen(FILENAME, "wb");
+    if (file == NULL) {
+        perror("Error opening file for writing");
+        return;
+    }
+    fwrite(students_to_write, sizeof(struct Student), count, file);
+    fclose(file);
+    printf("Setup: Wrote %d records to %s.\n", count, FILENAME);
+}
+
+// --- Read Function (The core task) ---
+void read_struct_from_file() {
+    // We will read one record at a time into this single structure variable
+    struct Student read_student;
+    
+    // Open the file in binary read mode ("rb")
+    FILE *file = fopen(FILENAME, "rb");
+    
+    if (file == NULL) {
+        perror("Error opening file for reading");
+        return;
+    }
+  printf("\n--- Reading Records from File ---\n");
+    printf("ID\tAge\tName\n");
+    printf("\n");
+     int record_count = 0;
+    while (fread(&read_student, sizeof(struct Student), 1, file) == 1) {
+        printf("%d\t%d\t%s\n", read_student.id, read_student.age, read_student.name);
+        record_count++;
+    }
+ if (record_count == 0) {
+        printf("No records found or file is empty.\n");
+    } else {
+        printf("Total records read: %d\n", record_count);
+    }
+
+    fclose(file);
+}
+int main() {
+    write_initial_data();
+    read_struct_from_file();
+
+    return 0;
+}
